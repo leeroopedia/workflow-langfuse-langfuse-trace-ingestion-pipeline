@@ -1,0 +1,8 @@
+# Langfuse Trace Ingestion Pipeline
+# Core dependencies (none - uses only Python stdlib)
+
+# Optional: Configuration file parsing
+pyyaml>=6.0
+
+# Optional: Testing
+pytest>=7.0

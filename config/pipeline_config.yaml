@@ -1,0 +1,75 @@
+# Langfuse Trace Ingestion Pipeline Configuration
+# ================================================
+#
+# This file configures all 7 steps of the trace ingestion pipeline.
+# Override values via environment variables or command-line arguments.
+
+# Step 1: Authentication
+auth:
+  cache_ttl_seconds: 300
+
+# Step 1: Rate Limiting
+rate_limiting:
+  max_requests_per_minute: 1000
+  window_seconds: 60
+
+# Step 3: Trace Sampling
+# Map of project_id -> sample_rate (0.0 to 1.0)
+# Empty means no sampling is configured (all events kept)
+sampling:
+  projects: {}
+
+# Step 4: S3 Storage
+storage:
+  bucket_name: "langfuse-events"
+  prefix: ""
+  region: "us-east-1"
+  endpoint: null            # Set for MinIO/custom S3
+  force_path_style: false   # Set true for MinIO
+  sse_algorithm: null       # AES256 or aws:kms
+  sse_kms_key_id: null
+
+# Step 5: Queue Configuration
+queue:
+  shard_count: 1
+  default_delay_ms: 5000
+  date_boundary_delay_ms: 30000
+  max_attempts: 6
+  backoff_base_ms: 5000
+
+# Step 6: Worker Processing
+worker:
+  output_dir: "/tmp/langfuse-processed"
+  # Model definitions for cost calculation
+  # model_name: { input_price_per_token, output_price_per_token }
+  model_definitions:
+    gpt-4:
+      input_price_per_token: 0.00003
+      output_price_per_token: 0.00006
+    gpt-4o:
+      input_price_per_token: 0.0000025
+      output_price_per_token: 0.00001
+    gpt-3.5-turbo:
+      input_price_per_token: 0.0000005
+      output_price_per_token: 0.0000015
+    claude-3-opus:
+      input_price_per_token: 0.000015
+      output_price_per_token: 0.000075
+    claude-3-sonnet:
+      input_price_per_token: 0.000003
+      output_price_per_token: 0.000015
+
+# Step 7: Side Effects
+side_effects:
+  eval_delay_ms: 30000
+  # Webhook configurations per project (optional)
+  # webhooks:
+  #   project-id:
+  #     url: "https://example.com/webhook"
+  #     secret: "your-webhook-secret"
+  #     events: ["trace.created", "observation.created"]
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
